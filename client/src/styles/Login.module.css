@@ -1,0 +1,201 @@
+.pageWrapper {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: white;
+  padding: 20px;
+}
+
+.brandInner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.logo {
+  max-height: 140px;
+}
+
+.brandTitle {
+  margin: 16px 0 6px;
+  font-size: 28px;
+  color: var(--dark);
+}
+
+.brandTagline {
+  margin: 0;
+  color: var(--secondary);
+  font-size: 14px;
+}
+
+.card {
+  background: white;
+  border-radius: 8px;
+  padding: 30px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.heading {
+  text-align: center;
+  color: var(--primary);
+  margin-bottom: 20px;
+  font-size: 20px;
+}
+
+.cardSubtitle {
+  text-align: center;
+  color: var(--secondary);
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+.error {
+  color: var(--danger);
+  font-size: 13px;
+  margin-bottom: 15px;
+  text-align: center;
+}
+
+.field {
+  margin-bottom: 16px;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--dark);
+}
+
+.field input {
+  width: 100%;
+  padding: 10px 40px 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.field input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.passwordWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.passwordInput {
+  padding-right: 44px;
+}
+
+.togglePassword {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: #999;
+  cursor: pointer;
+  padding: 4px;
+  line-height: 1;
+}
+
+.togglePassword:hover {
+  color: var(--primary);
+}
+
+.submitButton {
+  width: 100%;
+  padding: 10px;
+  font-size: 15px;
+}
+
+.footer {
+  text-align: center;
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--secondary);
+}
+
+.linkButton {
+  background: none;
+  border: none;
+  color: var(--primary);
+  cursor: pointer;
+  text-decoration: underline;
+  margin-left: 5px;
+  font-size: 14px;
+}
+
+.spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ===== АДАПТИВНОСТЬ ===== */
+@media (max-width: 768px) {
+  .pageWrapper {
+    padding: 16px;
+  }
+
+  .card {
+    padding: 24px 18px;
+  }
+
+  .brandTitle {
+    font-size: 24px;
+  }
+
+  .logo {
+    max-height: 110px;
+  }
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: 20px 14px;
+  }
+
+  .brandTitle {
+    font-size: 21px;
+  }
+
+  .heading {
+    font-size: 18px;
+  }
+
+  .logo {
+    max-height: 90px;
+  }
+
+  .field input {
+    padding: 10px 38px 10px 11px;
+  }
+}

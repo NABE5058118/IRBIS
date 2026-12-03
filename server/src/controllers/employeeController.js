@@ -1,101 +1,177 @@
-import { createEmployee, getAllEmployees, getEmployeeById, updateEmployee, terminateEmployee } from '../models/employeeModel.js';
-import { getNormsForEmployee } from '../models/issueNormModel.js';
-import { getIssueRecordsByEmployee } from '../models/issueRecordModel.js';
-import pool from '../models/db.js';
+import { childLogger } from '../utils/logger.js'
+const log = childLogger('employee')
 
-export async function registerEmployee(req, res) {
+import {
+  createEmployee,
+  getEmployeeById,
+  updateEmployee,
+  terminateEmployee,
+  deleteEmployee as deleteEmployeeModel,
+  getEmployeesWithSizesBySite,
+} from '../models/employeeModel.js'
+import { getNormsForEmployee } from '../models/issueNormModel.js'
+import { getAllNormTemplates } from '../models/normTemplateModel.js'
+import { getIssueRecordsByEmployee } from '../models/issueRecordModel.js'
+import pool from '../models/db.js'
+import { EmployeeSchema } from '../validation/index.js'
+
+export async function registerEmployee(req, res, next) {
   try {
-    const { full_name, position, site_id, gender, hire_date, clothing_size, shoe_size, height, personnel_number, hat_size, respirator_size, gloves_size, position_change_date } = req.body;
-    if (!full_name || !position) {
-      return res.status(400).json({ error: 'full_name and position are required' });
-    }
+    const data = EmployeeSchema.parse(req.body)
     const employee = await createEmployee(
-      full_name,
-      position,
-      site_id === '' ? null : Number(site_id),
-      gender || null,
-      hire_date || null,
-      clothing_size || null,
-      shoe_size || null,
-      height ? Number(height) : null,
-      personnel_number || null,
-      hat_size || null,
-      respirator_size || null,
-      gloves_size || null,
-      position_change_date || null
-    );
-    res.status(201).json(employee);
+      data.full_name,
+      data.position,
+      data.site_id === '' || data.site_id === null || data.site_id === undefined ? null : Number(data.site_id),
+      data.gender || null,
+      data.hire_date || null,
+      data.clothing_size || null,
+      data.shoe_size || null,
+      data.height ? Number(data.height) : null,
+      data.personnel_number || null,
+      data.hat_size || null,
+      data.respirator_size || null,
+      data.gloves_size || null,
+      data.position_change_date || null,
+      data.template_id || null
+    )
+    res.status(201).json(employee)
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    log.error(error)
+    next(error)
   }
 }
 
-export async function listEmployees(req, res) {
+export async function listEmployees(req, res, next) {
   try {
-    const { search, status, site_id } = req.query;
-    let query = 'SELECT e.*, s.name as site_name FROM employees e LEFT JOIN sites s ON e.site_id = s.id WHERE 1=1';
-    const params = [];
-    let paramIndex = 1;
-    
+    const { search, status, site_id, page, limit: limitQuery } = req.query
+    const pageNum = Math.max(1, parseInt(page) || 1)
+    const limitNum = Math.min(200, Math.max(1, parseInt(limitQuery) || 50))
+    const offset = (pageNum - 1) * limitNum
+
+    let whereClause = ''
+    const params = []
+    let paramIndex = 1
+
     if (search) {
-      query += ` AND e.full_name ILIKE $${paramIndex++}`;
-      params.push(`%${search}%`);
+      whereClause += ` AND e.full_name ILIKE $${paramIndex++}`
+      params.push(`%${search}%`)
     }
     if (status) {
-      query += ` AND e.status = $${paramIndex++}`;
-      params.push(status);
+      whereClause += ` AND e.status = $${paramIndex++}`
+      params.push(status)
     }
     if (site_id) {
-      query += ` AND e.site_id = $${paramIndex++}`;
-      params.push(site_id);
+      whereClause += ` AND e.site_id = $${paramIndex++}`
+      params.push(site_id)
     }
-    query += ' ORDER BY e.created_at DESC';
-    
-    const result = await pool.query(query, params);
-    res.json(result.rows);
+
+    const [result, countResult] = await Promise.all([
+      pool.query(
+        `SELECT e.*, s.name as site_name FROM employees e LEFT JOIN sites s ON e.site_id = s.id WHERE 1=1 ${whereClause}
+         ORDER BY e.created_at DESC LIMIT $${paramIndex++} OFFSET $${paramIndex++}`,
+        [...params, limitNum, offset]
+      ),
+      pool.query(`SELECT COUNT(*) FROM employees e WHERE 1=1 ${whereClause}`, params),
+    ])
+
+    const total = Number(countResult.rows[0].count)
+    res.set('X-Pagination', JSON.stringify({ page: pageNum, limit: limitNum, total }))
+    res.json({ data: result.rows, pagination: { page: pageNum, limit: limitNum, total } })
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    log.error(error)
+    next(error)
   }
 }
 
-export async function getEmployee(req, res) {
+export async function getEmployee(req, res, next) {
   try {
-    const employee = await getEmployeeById(req.params.id);
-    if (!employee) return res.status(404).json({ error: 'Employee not found' });
-    
-    const norms = await getNormsForEmployee(employee);
-    const history = await getIssueRecordsByEmployee(req.params.id);
-    
-    res.json({ ...employee, norms, history });
+    if (req.user?.role !== 'admin' && req.employeeId && req.employeeId !== Number(req.params.id)) {
+      return res.status(403).json({ error: 'Доступ запрещён: можно просматривать только свои записи о сотрудниках' })
+    }
+    const employee = await getEmployeeById(req.params.id)
+    if (!employee) return res.status(404).json({ error: 'Сотрудник не найден' })
+
+    const [norms, history, templates] = await Promise.all([
+      getNormsForEmployee(employee),
+      getIssueRecordsByEmployee(req.params.id),
+      getAllNormTemplates(),
+    ])
+
+    res.json({ ...employee, norms, history, templates })
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    log.error(error)
+    next(error)
   }
 }
 
-export async function editEmployee(req, res) {
+export async function editEmployee(req, res, next) {
   try {
-    const data = { ...req.body };
-    if (data.site_id === '' || data.site_id === null || data.site_id === undefined) data.site_id = null;
-    else data.site_id = Number(data.site_id);
-    if (data.height === '' || data.height === null || data.height === undefined) data.height = null;
-    else data.height = Number(data.height);
-    ['hire_date', 'position_change_date'].forEach(f => {
-      if (data[f] === '' || data[f] === null || data[f] === undefined) data[f] = null;
-    });
-    const employee = await updateEmployee(req.params.id, data);
-    if (!employee) return res.status(404).json({ error: 'Employee not found' });
-    res.json(employee);
+    const data = { ...req.body }
+    // Only normalize fields that are actually present in the request body.
+    // undefined means "not changed" (keep existing value), not "set to NULL".
+    if (Object.prototype.hasOwnProperty.call(data, 'site_id')) {
+      if (data.site_id !== '' && data.site_id !== null && data.site_id !== undefined) {
+        const parsedSite = Number(data.site_id)
+        data.site_id = Number.isFinite(parsedSite) ? parsedSite : null
+      } else {
+        data.site_id = data.site_id === undefined ? undefined : null
+      }
+    }
+    if (Object.prototype.hasOwnProperty.call(data, 'height')) {
+      if (data.height === '' || data.height === null || data.height === undefined) {
+        data.height = null
+      } else {
+        const parsedHeight = Number(data.height)
+        data.height = Number.isFinite(parsedHeight) ? parsedHeight : null
+      }
+    }
+    if (Object.prototype.hasOwnProperty.call(data, 'hire_date')) {
+      if (data.hire_date === '' || data.hire_date === null || data.hire_date === undefined) {
+        data.hire_date = null
+      }
+    }
+    if (Object.prototype.hasOwnProperty.call(data, 'position_change_date')) {
+      if (data.position_change_date === '' || data.position_change_date === null || data.position_change_date === undefined) {
+        data.position_change_date = null
+      }
+    }
+    const employee = await updateEmployee(req.params.id, data)
+    if (!employee) return res.status(404).json({ error: 'Сотрудник не найден' })
+    res.json(employee)
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    log.error(error)
+    next(error)
   }
 }
 
-export async function fireEmployee(req, res) {
+export async function fireEmployee(req, res, next) {
   try {
-    const employee = await terminateEmployee(req.params.id);
-    if (!employee) return res.status(404).json({ error: 'Employee not found' });
-    res.json(employee);
+    const employee = await terminateEmployee(req.params.id)
+    if (!employee) return res.status(404).json({ error: 'Сотрудник не найден' })
+    res.json(employee)
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    log.error(error)
+    next(error)
+  }
+}
+
+export async function deleteEmployee(req, res, next) {
+  try {
+    const employee = await deleteEmployeeModel(req.params.id)
+    if (!employee) return res.status(404).json({ error: 'Сотрудник не найден' })
+    res.json({ message: 'Сотрудник удалён' })
+  } catch (error) {
+    log.error(error)
+    next(error)
+  }
+}
+
+export async function getEmployeesSizesBySite(req, res, next) {
+  try {
+    const rows = await getEmployeesWithSizesBySite(req.params.siteId)
+    res.json(rows)
+  } catch (error) {
+    log.error(error)
+    next(error)
   }
 }

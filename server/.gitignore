@@ -1,0 +1,20 @@
+node_modules
+.env
+.env.*
+
+# logs
+*.log
+npm-debug.log*
+
+# Prisma generated client
+/src/generated/prisma
+
+# test / coverage
+coverage/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/

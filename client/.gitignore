@@ -1,0 +1,20 @@
+node_modules/
+dist/
+coverage/
+
+.env
+.env.*
+
+# logs
+*.log
+npm-debug.log*
+
+# Vite cache
+.vite/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/

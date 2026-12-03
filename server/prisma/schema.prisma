@@ -1,0 +1,260 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Site {
+  id                Int            @id @default(autoincrement())
+  name              String         @db.VarChar(255)
+  responsiblePerson String?        @map("responsible_person") @db.VarChar(255)
+  employees         Employee[]
+  issueNorms        IssueNorm[]
+  notifications     Notification[]
+  normTemplates     NormTemplate[]
+
+  @@map("sites")
+}
+
+model Employee {
+  id                 Int                @id @default(autoincrement())
+  fullName           String             @map("full_name") @db.VarChar(255)
+  personnelNumber    String?            @map("personnel_number") @db.VarChar(255)
+  position           String             @db.VarChar(255)
+  siteId             Int?               @map("site_id")
+  positionChangeDate DateTime?          @map("position_change_date") @db.Date
+  gender             String?            @db.VarChar(20)
+  hireDate           DateTime?          @map("hire_date") @db.Date
+  clothingSize       String?            @map("clothing_size") @db.VarChar(50)
+  shoeSize           String?            @map("shoe_size") @db.VarChar(50)
+  hatSize            String?            @map("hat_size") @db.VarChar(50)
+  respiratorSize     String?            @map("respirator_size") @db.VarChar(50)
+  glovesSize         String?            @map("gloves_size") @db.VarChar(50)
+  height             Int?
+  status             String?        @default("active") @db.VarChar(20)
+  createdAt          DateTime?      @default(now()) @map("created_at") @db.Timestamp(6)
+  userId             Int?           @map("user_id")
+  templateId         Int?           @map("template_id")
+  template           NormTemplate?  @relation(fields: [templateId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  site               Site?          @relation(fields: [siteId], references: [id], onUpdate: NoAction)
+  user               User?          @relation(fields: [userId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  formTaken          FormTaken[]
+  issueRecords       IssueRecord[]
+  notifications       Notification[]
+  pushSubs           PushSubscription[]
+
+  @@index([siteId])
+  @@index([status])
+  @@index([createdAt])
+  @@index([userId])
+  @@index([templateId])
+  @@map("employees")
+}
+
+model ItemType {
+  id                    Int           @id @default(autoincrement())
+  name                  String        @db.VarChar(255)
+  category              String        @db.VarChar(50)
+  unit                  String?       @default("шт") @db.VarChar(50)
+  defaultWearTimeMonths Int?          @map("default_wear_time_months")
+  seasonality           String?       @db.VarChar(50)
+  requiresCertificate   Boolean?      @default(false) @map("requires_certificate")
+  etnPoint              String?       @map("etn_point") @db.VarChar(255)
+  certificates          Certificate[]
+  issueNorms            IssueNorm[]
+  issueRecords          IssueRecord[]
+  normTemplateItems     NormTemplateItem[]
+
+  @@index([category, name])
+  @@map("item_types")
+}
+
+model Certificate {
+  id                Int           @id @default(autoincrement())
+  productName       String        @map("product_name") @db.VarChar(255)
+  certificateNumber String?       @map("certificate_number") @db.VarChar(255)
+  issueDate         DateTime?     @map("issue_date") @db.Date
+  expiryDate        DateTime?     @map("expiry_date") @db.Date
+  filePath          String?       @map("file_path") @db.VarChar(500)
+  itemTypeId        Int?          @map("item_type_id")
+  status            String?       @default("active") @db.VarChar(20)
+  itemType          ItemType?     @relation(fields: [itemTypeId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  issueRecords      IssueRecord[]
+
+  @@index([itemTypeId])
+  @@index([status, expiryDate])
+  @@map("certificates")
+}
+
+model IssueNorm {
+  id           Int       @id @default(autoincrement())
+  itemTypeId   Int?      @map("item_type_id")
+  periodMonths Int       @map("period_months")
+  quantity     Int?      @default(1)
+  gender       String?   @db.VarChar(20)
+  position     String?   @db.VarChar(255)
+  siteId       Int?      @map("site_id")
+  seasonality  String?   @db.VarChar(50)
+  etnPoint     String?   @map("etn_point") @db.VarChar(255)
+  periodText   String?   @map("period_text")
+  itemType     ItemType? @relation(fields: [itemTypeId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  site         Site?     @relation(fields: [siteId], references: [id], onUpdate: NoAction)
+
+  @@index([itemTypeId])
+  @@index([siteId])
+  @@map("issue_norms")
+}
+
+model NormTemplate {
+  id          Int       @id @default(autoincrement())
+  name        String    @db.VarChar(255)
+  gender      String?   @db.VarChar(20)
+  siteId      Int?      @map("site_id")
+  createdAt   DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt   DateTime? @default(now()) @map("updated_at") @db.Timestamp(6)
+  items       NormTemplateItem[]
+  employees   Employee[]
+  site        Site?     @relation(fields: [siteId], references: [id], onUpdate: NoAction)
+
+  @@index([siteId])
+  @@map("norm_templates")
+}
+
+model NormTemplateItem {
+  id            Int       @id @default(autoincrement())
+  templateId    Int       @map("template_id")
+  itemTypeId    Int       @map("item_type_id")
+  periodMonths  Int       @map("period_months")
+  quantity      Int?      @default(1)
+  etnPoint      String?   @map("etn_point") @db.VarChar(255)
+  periodText    String?   @map("period_text")
+  seasonality   String?   @map("seasonality") @db.VarChar(50)
+  template      NormTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  itemType      ItemType  @relation(fields: [itemTypeId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([templateId])
+  @@index([itemTypeId])
+  @@map("norm_template_items")
+}
+
+model IssueRecord {
+  id                     Int          @id @default(autoincrement())
+  employeeId             Int?         @map("employee_id")
+  itemTypeId             Int?         @map("item_type_id")
+  quantity               Int?         @default(1)
+  issueDate              DateTime?    @default(now()) @map("issue_date") @db.Date
+  expiryDate             DateTime?    @map("expiry_date") @db.Date
+  reorderDate            DateTime?    @map("reorder_date") @db.Date
+  certificateId          Int?         @map("certificate_id")
+  status                 String?      @default("issued") @db.VarChar(20)
+  signaturePath          String?      @map("signature_path") @db.VarChar(500)
+  signatureDate          DateTime?    @map("signature_date") @db.Date
+  returnDate             DateTime?    @map("return_date") @db.Date
+  returnQuantity         Int?         @default(0) @map("return_quantity")
+  wearTimeOverrideMonths Int?         @map("wear_time_override_months")
+  notes                  String?
+   issueMethod            String?    @map("issue_method") @db.VarChar(20)
+   writeOffAct            String?    @map("write_off_act") @db.VarChar(255)
+   certificate            Certificate? @relation(fields: [certificateId], references: [id], onUpdate: NoAction)
+   employee               Employee?    @relation(fields: [employeeId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+   itemType               ItemType?    @relation(fields: [itemTypeId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([employeeId, issueDate])
+  @@index([status, expiryDate])
+  @@index([itemTypeId])
+  @@index([certificateId])
+  @@index([reorderDate])
+  @@map("issue_records")
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  username     String    @unique @db.VarChar(255)
+  passwordHash String    @map("password_hash") @db.VarChar(255)
+  role         String?   @default("user") @db.VarChar(50)
+  pushEnabled  Boolean?  @default(true) @map("push_enabled")
+  createdAt    DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
+  refreshTokens RefreshToken[]
+  pushSubs      PushSubscription[]
+  employees     Employee[]
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  tokenHash String   @map("token_hash") @db.VarChar(255)
+  expiresAt DateTime @map("expires_at") @db.Timestamp(6)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamp(6)
+  createdAt DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([userId, tokenHash])
+  @@map("refresh_tokens")
+}
+
+model Form {
+  id          Int         @id @default(autoincrement())
+  name        String      @db.VarChar(255)
+  description String?
+  createdAt   DateTime?   @default(now()) @map("created_at") @db.Timestamp(6)
+  formTaken   FormTaken[]
+
+  @@map("forms")
+}
+
+model FormTaken {
+  id         Int       @id @default(autoincrement())
+  formId     Int?      @map("form_id")
+  employeeId Int?      @map("employee_id")
+  takenAt    DateTime? @default(now()) @map("taken_at") @db.Timestamp(6)
+  employee   Employee? @relation(fields: [employeeId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  form       Form?     @relation(fields: [formId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([employeeId])
+  @@index([formId])
+  @@unique([employeeId, formId])
+  @@map("form_taken")
+}
+
+model Notification {
+  id              Int       @id @default(autoincrement())
+  notification_id String    @unique @db.VarChar(255)
+  type            String    @db.VarChar(50)
+  severity        String    @db.VarChar(50)
+  message         String
+  employeeId      Int?      @map("employee_id")
+  siteId          Int?      @map("site_id")
+  date            DateTime  @db.Timestamp(6)
+  read            Boolean?  @default(false)
+  createdAt       DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
+  employee        Employee? @relation(fields: [employeeId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  site            Site?     @relation(fields: [siteId], references: [id], onUpdate: NoAction)
+
+  @@index([employeeId])
+  @@index([siteId])
+  @@index([read])
+  @@index([type])
+  @@index([date])
+  @@map("notifications")
+}
+
+model PushSubscription {
+  id         Int       @id @default(autoincrement())
+  userId     Int       @map("user_id")
+  employeeId Int?      @map("employee_id")
+  endpoint   String
+  p256dh     String
+  auth       String
+  userAgent  String?   @map("user_agent")
+  createdAt  DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  employee   Employee? @relation(fields: [employeeId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([userId])
+  @@index([employeeId])
+  @@map("push_subscriptions")
+}

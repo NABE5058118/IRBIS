@@ -1,14 +1,25 @@
-import { Router } from 'express';
+import { Router } from 'express'
 import {
   addCertificate,
   listCertificates,
-  listCertificatesByItem
-} from '../controllers/certificateController.js';
+  listCertificatesByItem,
+  getCertificate,
+  updateCertificate,
+  deleteCertificate,
+} from '../controllers/certificateController.js'
+import { authMiddleware, adminOnly } from '../middleware/auth.js'
+import { validate } from '../middleware/validate.js'
+import { CertificateSchema, CertificateUpdateSchema } from '../validation/index.js'
 
-const router = Router();
+const router = Router()
 
-router.post('/', addCertificate);
-router.get('/', listCertificates);
-router.get('/item/:itemTypeId', listCertificatesByItem);
+router.use(authMiddleware)
 
-export default router;
+router.post('/', adminOnly, validate(CertificateSchema), addCertificate)
+router.get('/', listCertificates)
+router.get('/item/:itemTypeId', listCertificatesByItem)
+router.get('/:id', getCertificate)
+router.put('/:id', adminOnly, validate(CertificateUpdateSchema), updateCertificate)
+router.delete('/:id', adminOnly, deleteCertificate)
+
+export default router

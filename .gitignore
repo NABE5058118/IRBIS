@@ -1,5 +1,45 @@
 node_modules
 .env
+.env.*
+!.env.example
+
+pgbouncer/pgbouncer.ini
+
 uploads/
 dist/
+coverage/
 
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Kilo
+.kilo/
+
+# Generated local docs
+NEXT.md
+ONBOARDING.md
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Docker
+*.pid
+.dockerignore.local
+
+# Environment variants
+.env.local
+.env.development
+.env.staging
+.env.production
+
+# Database
+*.db
+*.sqlite
+*.sqlite3

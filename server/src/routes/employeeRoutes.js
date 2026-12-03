@@ -1,12 +1,27 @@
-import { Router } from 'express';
-import { registerEmployee, listEmployees, getEmployee, editEmployee, fireEmployee } from '../controllers/employeeController.js';
+import { Router } from 'express'
+import {
+  registerEmployee,
+  listEmployees,
+  getEmployee,
+  editEmployee,
+  fireEmployee,
+  deleteEmployee,
+  getEmployeesSizesBySite,
+} from '../controllers/employeeController.js'
+import { validate, validateQuery } from '../middleware/validate.js'
+import { authMiddleware, adminOnly, requireEmployeeId } from '../middleware/auth.js'
+import { EmployeeSchema, EmployeeUpdateSchema, EmployeeListQuerySchema } from '../validation/index.js'
 
-const router = Router();
+const router = Router()
 
-router.post('/', registerEmployee);
-router.get('/', listEmployees);
-router.get('/:id', getEmployee);
-router.put('/:id', editEmployee);
-router.patch('/:id/terminate', fireEmployee);
+router.use(authMiddleware)
 
-export default router;
+router.post('/', adminOnly, validate(EmployeeSchema), registerEmployee)
+router.get('/', adminOnly, validateQuery(EmployeeListQuerySchema), listEmployees)
+router.get('/:id', requireEmployeeId, getEmployee)
+router.put('/:id', adminOnly, validate(EmployeeUpdateSchema), editEmployee)
+router.patch('/:id/terminate', adminOnly, fireEmployee)
+router.delete('/:id', adminOnly, deleteEmployee)
+router.get('/site/:siteId/sizes', adminOnly, getEmployeesSizesBySite)
+
+export default router

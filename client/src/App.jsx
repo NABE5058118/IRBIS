@@ -1,119 +1,191 @@
-import { Routes, Route, Link, Navigate, useLocation } from 'react-router-dom';
-import { useState, useEffect } from 'react';
-import axios from 'axios';
-import EmployeeList from './pages/EmployeeList.jsx';
-import EmployeeCard from './pages/EmployeeCard.jsx';
-import ItemCatalog from './pages/ItemCatalog.jsx';
-import IssueNorms from './pages/IssueNorms.jsx';
-import IssueForm from './pages/IssueForm.jsx';
-import Certificates from './pages/Certificates.jsx';
-import Reports from './pages/Reports.jsx';
-import SitesPage from './pages/SitesPage.jsx';
-import Login from './pages/Login.jsx';
-import FormTracker from './pages/FormTracker.jsx';
-import { usePushNotifications } from './hooks/usePushNotifications.js';
-import './index.css';
+import { Routes, Route, Navigate } from 'react-router-dom'
+import { useEffect, Suspense, lazy } from 'react'
+import { useAuth } from '@hooks/useAuth.js'
+import LoadingSpinner from '@components/ui/LoadingSpinner.jsx'
+import ErrorBoundary from '@components/ErrorBoundary.jsx'
+import { Toaster } from 'react-hot-toast'
+import '@styles/index.css'
+import MainLayout from '@/layouts/MainLayout.jsx'
+
+const EmployeeList = lazy(() => import('@features/employees/EmployeeList.jsx'))
+const EmployeeCard = lazy(() => import('@features/employees/EmployeeCard.jsx'))
+const ItemCatalog = lazy(() => import('@features/items/ItemCatalog.jsx'))
+const IssueNorms = lazy(() => import('@features/issues/IssueNorms.jsx'))
+const NormTemplates = lazy(() => import('@features/normTemplates/NormTemplates.jsx'))
+const IssueForm = lazy(() => import('@features/issues/IssueForm.jsx'))
+const Certificates = lazy(() => import('@features/certificates/Certificates.jsx'))
+const Reports = lazy(() => import('@features/reports/Reports.jsx'))
+const Object = lazy(() => import('@features/objects/Object.jsx'))
+const Login = lazy(() => import('@features/auth/Login.jsx'))
+const FormTracker = lazy(() => import('@features/forms/FormTracker.jsx'))
+const Notifications = lazy(() => import('@/features/notifications/Notifications.jsx'))
+const Guide = lazy(() => import('@features/guide/Guide.jsx'))
+const DesignSystem = lazy(() => import('@/dev/DesignSystem.jsx'))
+const NotFoundPage = lazy(() => import('@/layouts/NotFoundPage.jsx'))
 
 function ProtectedRoute({ children }) {
-  const token = localStorage.getItem('token');
-  if (!token) return <Navigate to="/login" replace />;
-  return children;
+  const { isAuthenticated } = useAuth()
+  if (!isAuthenticated) return <Navigate to="/login" replace />
+  return children
 }
 
-function getPageClass(pathname) {
-  if (pathname === '/login') return 'page-login';
-  if (pathname.startsWith('/employees')) return 'page-employee-card';
-  if (pathname === '/sites') return 'page-sites';
-  if (pathname === '/items') return 'page-items';
-  if (pathname === '/norms') return 'page-norms';
-  if (pathname === '/issue') return 'page-issue';
-  if (pathname === '/certificates') return 'page-certificates';
-  if (pathname === '/reports') return 'page-reports';
-  if (pathname === '/forms') return 'page-forms';
-  return 'page-employees';
+function AdminRoute({ children }) {
+  const { isAuthenticated, isAdmin } = useAuth()
+  if (!isAuthenticated) return <Navigate to="/login" replace />
+  if (!isAdmin) return <Navigate to="/" replace />
+  return children
 }
 
 function AppContent() {
-  const [user, setUser] = useState(null);
-  const location = useLocation();
-  const { supported, subscribed, loading, error, subscribe, unsubscribe } = usePushNotifications();
-  const pageClass = getPageClass(location.pathname);
-
+  const { user, logout } = useAuth()
   useEffect(() => {
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js').catch(console.error);
+      navigator.serviceWorker.register('/sw.js').catch(console.error)
     }
-  }, []);
-
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem('user');
-      if (stored) setUser(JSON.parse(stored));
-    } catch (e) {
-      console.error('Failed to parse user from localStorage', e);
-    }
-  }, []);
-
-  const logout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    setUser(null);
-  };
+  }, [])
 
   return (
-    <>
-      {location.pathname !== '/login' && (
-        <nav className="navbar">
-          <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Link to="/" className="logo">
-              <img src="/logo_irbis.webp" alt="АЗС ИРБИС" style={{ height: '48px', width: 'auto' }} />
-            </Link>
-            <div className="nav-links">
-              <Link to="/">Сотрудники</Link>
-              <Link to="/sites">Объекты</Link>
-              <Link to="/items">Номенклатура</Link>
-              <Link to="/norms">Нормы выдачи</Link>
-              <Link to="/issue">Выдача</Link>
-              <Link to="/certificates">Сертификаты</Link>
-              <Link to="/reports">Отчёты</Link>
-              {user?.role === 'admin' && <Link to="/forms">Учёт форм</Link>}
-              {supported && user && (
-                <button
-                  onClick={subscribed ? unsubscribe : subscribe}
-                  disabled={loading}
-                  style={{ marginLeft: '10px', padding: '5px 10px', cursor: 'pointer' }}
-                >
-                  {loading ? '...' : subscribed ? 'Отключить уведомления' : 'Включить уведомления'}
-                </button>
-              )}
-              {user && (
-                <span style={{ marginLeft: '15px', fontSize: '14px' }}>
-                  {user.username} ({user.role === 'admin' ? 'Админ' : 'Пользователь'})
-                  <button onClick={logout} style={{ marginLeft: '10px', padding: '5px 10px', cursor: 'pointer' }}>Выйти</button>
-                </span>
-              )}
-            </div>
-          </div>
-        </nav>
-      )}
-      <main className={`container ${pageClass}`}>
+    <ErrorBoundary>
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          duration: 3000,
+          style: {
+            background: '#ffffff',
+            color: '#111827',
+            border: '1px solid #e5e7eb',
+            borderRadius: '10px',
+            padding: '14px 18px',
+            fontSize: '16px',
+            lineHeight: '1.4',
+            boxShadow: '0 10px 30px rgba(0,0,0,0.12)',
+          },
+          success: {
+            iconTheme: {
+              primary: '#059669',
+              secondary: '#ffffff',
+            },
+          },
+          error: {
+            duration: 4000,
+            iconTheme: {
+              primary: '#dc2626',
+              secondary: '#ffffff',
+            },
+          },
+        }}
+      />
+      <Suspense fallback={<LoadingSpinner size={48} />}>
         <Routes>
-          <Route path="/login" element={<Login />} />
-          <Route path="/" element={<ProtectedRoute><EmployeeList user={user} /></ProtectedRoute>} />
-          <Route path="/sites" element={<ProtectedRoute><SitesPage /></ProtectedRoute>} />
-          <Route path="/employees/:id" element={<ProtectedRoute><EmployeeCard /></ProtectedRoute>} />
-          <Route path="/items" element={<ProtectedRoute><ItemCatalog /></ProtectedRoute>} />
-          <Route path="/norms" element={<ProtectedRoute><IssueNorms /></ProtectedRoute>} />
-          <Route path="/issue" element={<ProtectedRoute><IssueForm /></ProtectedRoute>} />
-          <Route path="/certificates" element={<ProtectedRoute><Certificates /></ProtectedRoute>} />
-          <Route path="/reports" element={<ProtectedRoute><Reports /></ProtectedRoute>} />
-          {user?.role === 'admin' && <Route path="/forms" element={<ProtectedRoute><FormTracker /></ProtectedRoute>} />}
+          <Route element={<MainLayout />}>
+            <Route path="/login" element={<Login />} />
+            <Route
+              path="/"
+              element={
+                <AdminRoute>
+                  <EmployeeList />
+                </AdminRoute>
+              }
+            />
+            <Route
+              path="/employees/:id"
+              element={
+                <AdminRoute>
+                  <EmployeeCard />
+                </AdminRoute>
+              }
+            />
+            <Route
+              path="/objects"
+              element={
+                <AdminRoute>
+                  <Object />
+                </AdminRoute>
+              }
+            />
+            <Route
+              path="/items"
+              element={
+                <AdminRoute>
+                  <ItemCatalog />
+                </AdminRoute>
+              }
+            />
+            <Route
+              path="/norms"
+              element={
+                <AdminRoute>
+                  <IssueNorms />
+                </AdminRoute>
+              }
+            />
+            <Route
+              path="/norm-templates"
+              element={
+                <AdminRoute>
+                  <NormTemplates />
+                </AdminRoute>
+              }
+            />
+            <Route
+              path="/issue"
+              element={
+                <AdminRoute>
+                  <IssueForm />
+                </AdminRoute>
+              }
+            />
+            <Route
+              path="/certificates"
+              element={
+                <AdminRoute>
+                  <Certificates />
+                </AdminRoute>
+              }
+            />
+            <Route
+              path="/reports"
+              element={
+                <AdminRoute>
+                  <Reports />
+                </AdminRoute>
+              }
+            />
+             <Route
+               path="/notifications"
+              element={
+                <AdminRoute>
+                  <Notifications />
+                </AdminRoute>
+              }
+            />
+            <Route
+              path="/guide"
+              element={
+                <AdminRoute>
+                  <Guide />
+                </AdminRoute>
+              }
+            />
+            {user?.role === 'admin' && (
+              <Route
+                path="/forms"
+                element={
+                  <ProtectedRoute>
+                    <FormTracker />
+                  </ProtectedRoute>
+                }
+              />
+            )}
+          </Route>
+          <Route path="*" element={<NotFoundPage />} />
+          {import.meta.env.DEV && <Route path="/dev/design-system" element={<DesignSystem />} />}
         </Routes>
-      </main>
-    </>
-  );
+      </Suspense>
+    </ErrorBoundary>
+  )
 }
 
 export default function App() {
-  return <AppContent />;
+  return <AppContent />
 }

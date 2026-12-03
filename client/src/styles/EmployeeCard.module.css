@@ -1,0 +1,249 @@
+.pageWrapper {
+  min-height: calc(100vh - 60px);
+  background: white;
+}
+
+.container {
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.pageHeader {
+  background: white;
+  color: var(--dark);
+  padding: 30px 0;
+}
+
+.pageHeaderContent {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 28px;
+}
+
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: white;
+  color: var(--secondary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+
+.backButton:hover {
+  background: var(--light);
+  color: var(--dark);
+  border-color: var(--secondary);
+}
+
+.statusBadgeActive {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #dcfce7;
+  color: #166534;
+  line-height: 1.4;
+}
+
+.statusBadgeTerminated {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #fee2e2;
+  color: #991b1b;
+  line-height: 1.4;
+}
+
+.subtitle {
+  color: #6b7280;
+  font-size: 18px;
+  margin-top: 5px;
+}
+
+.employeeName {
+  color: var(--primary);
+  margin: 0 0 15px;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.infoGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 40px;
+}
+
+.infoCol p {
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.infoList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.infoItem {
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.infoItem strong {
+  display: inline-block;
+  min-width: 220px;
+  color: var(--dark);
+}
+
+.exportSection {
+  margin-bottom: 15px;
+}
+
+.sectionTitle {
+  color: var(--primary);
+  margin: 0 0 15px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.exportActions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.sheetSelect {
+  width: 240px;
+  max-width: 100%;
+}
+
+/* Одна строка: титульный лист + выбор листа + печать + архив */
+.printRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.printRow .btn,
+.printRow .form-control {
+  flex: 0 0 auto;
+}
+
+.dataTable {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.dataTable th,
+.dataTable td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.dataTable th {
+  background: var(--light);
+  font-weight: 600;
+}
+
+.dataTable tr:hover {
+  background: var(--light);
+}
+
+/* ===== АДАПТИВНОСТЬ ===== */
+@media (max-width: 992px) {
+  .pageHeaderContent {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 12px;
+  }
+
+  .pageHeader {
+    padding: 20px 0;
+  }
+
+  .title {
+    font-size: 22px;
+  }
+
+  .subtitle {
+    font-size: 15px;
+  }
+
+  .employeeName {
+    font-size: 19px;
+  }
+
+  .infoGrid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .exportActions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .printRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .printRow .btn,
+  .printRow .form-control {
+    width: 100%;
+    max-width: none;
+  }
+
+  .printRow .sheetSelect {
+    width: 100%;
+    max-width: none;
+  }
+
+  .exportActions .btn {
+    width: 100%;
+  }
+
+  .dataTable {
+    width: max-content;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .title {
+    font-size: 20px;
+  }
+
+  .infoCol p {
+    font-size: 13px;
+  }
+}

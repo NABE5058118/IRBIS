@@ -1,0 +1,345 @@
+.pageWrapper {
+  min-height: calc(100vh - 60px);
+  background: white;
+}
+
+.container {
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.pageHeader {
+  background: white;
+  color: var(--dark);
+  padding: 30px 0;
+}
+
+.pageHeaderContent {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.title {
+  margin: 0;
+  font-size: 28px;
+}
+
+.subtitle {
+  color: #6b7280;
+  font-size: 18px;
+  margin-top: 5px;
+}
+
+.formSection {
+  margin-bottom: 20px;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.field {
+  margin-bottom: 0;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--border);
+}
+
+.radioGroup {
+  margin-bottom: 15px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.radioGroup label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.warning {
+  margin-bottom: 15px;
+  padding: 10px 12px;
+  background: #fff8e1;
+  border: 1px solid #ffe082;
+  border-radius: 4px;
+  color: #6d4c00;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.signatureHint {
+  color: var(--primary);
+  font-size: 12px;
+}
+
+.printBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  background: var(--light, #f5f5f5);
+  border-left: 3px solid var(--primary);
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.printBannerActions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.signatureSuccess {
+  margin-top: 10px;
+  padding: 10px;
+  background: #e8f5e9;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.disposeButton {
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+.tableWrapper {
+  margin-top: 20px;
+}
+
+.actionButtons {
+  margin-top: 10px;
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+/* ===== АДАПТИВНОСТЬ ===== */
+@media (max-width: 992px) {
+  .pageHeaderContent {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .pageHeaderContent .btn {
+    width: 100%;
+  }
+
+  .actionButtons {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 12px;
+  }
+
+  .pageHeader {
+    padding: 20px 0;
+  }
+
+  .title {
+    font-size: 22px;
+  }
+
+  .subtitle {
+    font-size: 15px;
+  }
+
+  .radioGroup {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .warning {
+    font-size: 12px;
+  }
+
+  .tableWrapper {
+    width: max-content;
+    min-width: 0;
+  }
+
+  .searchIcon {
+    color: var(--secondary);
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .title {
+    font-size: 20px;
+  }
+}
+
+/* ===== ИСПРАВЛЕННЫЙ МОДАЛ — НОВЫЕ КЛАССЫ ===== */
+.modeCards {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+  background: var(--light);
+  padding: 4px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.modeCard {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: center;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.15s ease;
+  color: var(--secondary);
+  flex: 1;
+}
+
+.modeCard:hover {
+  background: white;
+}
+
+.modeCard.active {
+  background: white;
+  color: var(--primary-dark);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  font-weight: 600;
+}
+
+.modeCard input[type='radio'] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.modeCardIcon {
+  color: var(--secondary);
+  transition: color 0.15s ease;
+}
+
+.modeCard.active .modeCardIcon {
+  color: var(--primary);
+}
+
+.modeCardTitle {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.modeCardDesc {
+  display: none;
+}
+
+.section {
+  margin-bottom: 10px;
+}
+
+.sectionTitle {
+  display: none;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.formGrid .fullWidth {
+  grid-column: 1 / -1;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.batchTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.batchTable th,
+.batchTable td {
+  padding: 8px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.batchTable th {
+  background: var(--light);
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  color: var(--secondary);
+}
+
+.batchTable .form-control {
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.batchTable .btn {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+@media (max-width: 768px) {
+  .modeCards {
+    grid-template-columns: 1fr;
+  }
+
+  .formGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .section {
+    padding: 12px;
+  }
+}

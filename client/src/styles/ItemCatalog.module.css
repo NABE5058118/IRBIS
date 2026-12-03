@@ -1,0 +1,385 @@
+.pageWrapper {
+  min-height: calc(100vh - 60px);
+  background: white;
+}
+
+.container {
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.pageHeader {
+  background: white;
+  color: var(--dark);
+  padding: 30px 0;
+}
+
+.pageHeaderContent {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.title {
+  margin: 0;
+  font-size: 28px;
+}
+
+.subtitle {
+  color: #6b7280;
+  font-size: 18px;
+  margin-top: 5px;
+}
+
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+
+.tab {
+  padding: 10px 20px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  font-size: 14px;
+}
+
+.tabActive {
+  padding: 10px 20px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  border-bottom: 3px solid var(--border);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--dark);
+}
+
+.formSection {
+  margin-bottom: 20px;
+  padding: 20px;
+  border-radius: 8px;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+  margin-bottom: 16px;
+}
+
+.field {
+  margin-bottom: 0;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.field input:focus,
+.field select:focus {
+  outline: none;
+  border-color: var(--border);
+}
+
+.checkboxRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 20px;
+  font-size: 14px;
+}
+
+/* Свёрнутая группа «Сроки и сертификация» (Вариант А) */
+.sizesGroup {
+  grid-column: 1 / -1;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 4px;
+  background: #fafafa;
+}
+
+.sizesGroup summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--dark);
+  padding: 4px 0;
+  user-select: none;
+}
+
+.sizesGroup[open] summary {
+  margin-bottom: 12px;
+}
+
+.sectionTitle {
+  color: var(--primary);
+  margin: 0 0 15px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.detailFieldValue {
+  font-size: 15px;
+  color: var(--dark);
+  font-weight: 500;
+}
+
+.detailCard {
+  padding: 24px;
+}
+
+.detailHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.detailTitle {
+  color: var(--dark);
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.detailsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.detailField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.detailField:nth-last-child(-n + 3) {
+  border-bottom: none;
+}
+
+.detailFieldLabel {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.detailFieldValue {
+  font-size: 14px;
+  color: var(--dark);
+  font-weight: 500;
+}
+
+.loadingState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  gap: 16px;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--border);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loadingText {
+  color: var(--secondary);
+  font-size: 14px;
+}
+
+.certificatesSection {
+  margin-top: 8px;
+}
+
+.certificatesTitle {
+  color: var(--dark);
+  margin: 0 0 16px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.certificatesTable {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.certificatesTable th,
+.certificatesTable td {
+  padding: 10px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.certificatesTable th {
+  background: #fafafa;
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--secondary);
+}
+
+.certificatesTable tr:last-child td {
+  border-bottom: none;
+}
+
+.certificatesTable tr:hover td {
+  background: #fafafa;
+}
+
+.emptyCertificates {
+  text-align: center;
+  padding: 24px;
+  color: var(--secondary);
+  font-size: 14px;
+  background: #fafafa;
+  border-radius: 6px;
+  border: 1px dashed var(--border);
+}
+
+.smallButton {
+  padding: 5px 10px;
+  font-size: 12px;
+  margin-right: 5px;
+}
+
+.etnCell {
+  min-width: 120px;
+}
+
+.error {
+  color: red;
+}
+
+.categoryClothing {
+  background: #e3f2fd;
+}
+.categoryFootwear {
+  background: #f3e5f5;
+}
+.categorySiz {
+  background: #e8f5e9;
+}
+.categoryConsumable {
+  background: #fff3e0;
+}
+
+.actionButtons {
+  margin-top: 10px;
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+/* ===== АДАПТИВНОСТЬ ===== */
+@media (max-width: 992px) {
+  .pageHeaderContent {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .pageHeaderContent .btn {
+    width: 100%;
+  }
+
+  .actionButtons {
+    justify-content: flex-start;
+  }
+
+  .detailsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 12px;
+  }
+
+  .pageHeader {
+    padding: 20px 0;
+  }
+
+  .title {
+    font-size: 22px;
+  }
+
+  .subtitle {
+    font-size: 15px;
+  }
+
+  .formGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .certificatesTable {
+    width: max-content;
+    min-width: 0;
+  }
+
+  .detailCard {
+    padding: 18px;
+  }
+
+  .detailsGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .title {
+    font-size: 20px;
+  }
+
+  .detailCard {
+    padding: 14px;
+  }
+}
+
+.searchIcon {
+  color: var(--secondary);
+  flex-shrink: 0;
+}
